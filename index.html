@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlante del Vino</title>
+<meta name="description" content="Atlante mondiale del vino: mappa interattiva dei produttori, delle regioni, dei vitigni e della storia della viticoltura, in 3D o piana.">
+<meta name="theme-color" content="#5a1226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vino">
+<link rel="icon" type="image/svg+xml" href="icona.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="stile.css?v=112">
+<!-- anteprima del link: la scrive strumenti/anteprima_link.py, non a mano -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Atlante del Vino">
+<meta property="og:title" content="Atlante del Vino">
+<meta property="og:description" content="Atlante mondiale del vino: mappa interattiva dei produttori, delle regioni, dei vitigni e della storia della viticoltura, in 3D o piana.">
+<meta property="og:url" content="https://stefanokohtao.github.io/atlante-del-vino/">
+<meta property="og:image" content="https://stefanokohtao.github.io/atlante-del-vino/anteprima.jpg?i=1eecb45e">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Atlante del Vino: un globo scuro con migliaia di punti luminosi, le cantine del mondo, e l&#x27;icona del globo da scrivania con il grappolo">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_GB">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:locale:alternate" content="ca_ES">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /anteprima del link -->
+</head>
+<body>
+<div id="app">
+  <aside id="pannello" aria-label="Ricerca e filtri">
+    <header>
+      <div id="testata" class="testata" aria-hidden="true"></div>
+      <button id="chiudi-pannello" type="button" aria-label="Chiudi ricerca e filtri" data-tr-aria>×</button>
+      <h1><svg class="stemma" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8h24c0 16-4 26-12 26S20 24 20 8z"/><path d="M21 17h22"/><path d="M32 34v20M21 56h22"/></g></svg><span data-tr>Atlante del Vino</span></h1>
+      <div class="tralcio" aria-hidden="true"></div>
+      <p class="sotto" data-tr>Due mondi in parallelo: chi fa il vino e di che cosa è fatto</p>
+      <div class="testata-comandi"><div id="lingua-app" class="lingue" role="group" aria-label="Lingua dell'app" data-tr-aria></div><button id="aa" type="button" class="bottone-piccolo">Aa</button></div>
+    </header>
+
+    <div id="mondi" class="mondi" role="group" aria-label="I due mondi dell'Atlante" data-tr-aria>
+      <button id="mondo-prod" type="button" aria-pressed="true"><b data-tr>Produttori</b><small data-tr>chi fa il vino</small></button>
+      <button id="mondo-vit" type="button" aria-pressed="false"><b data-tr>Vitigni e genetica</b><small data-tr>di che cosa è fatto</small></button>
+    </div>
+    <p id="mondo-testo" class="nota mondo-testo"></p>
+
+    <label class="cerca">
+      <span class="nascosto" data-tr>Cerca una cantina, una regione, un vitigno</span>
+      <input id="cerca" type="search" placeholder="Cerca una cantina, una regione, un vitigno…" autocomplete="off" enterkeyhint="search">
+    </label>
+
+    <div id="lato-prod">
+    <label class="scelta">
+      <span data-tr>Paese</span>
+      <select id="paese"><option value="" data-tr>Tutti i paesi</option></select>
+    </label>
+    <button id="profilo-paese" type="button" class="bottone-largo" hidden></button>
+
+    <div class="due-bottoni">
+      <button id="apri-numeri" type="button" class="bottone-largo" data-tr>Confronti e numeri</button>
+      <button id="apri-storia" type="button" class="bottone-largo" data-tr>Storia del vino</button>
+    </div>
+    <button id="apri-storiche" type="button" class="bottone-largo con-disegno"><span id="storiche-disegno" aria-hidden="true"></span><span data-tr>Cantine e vigneti storici</span></button>
+    <button id="apri-elenchi" type="button" class="bottone-largo" data-tr>Classifiche, club e premi</button>
+    <button id="apri-novita" type="button" class="bottone-largo chiaro apri-novita" data-tr hidden>Novità</button>
+    <button id="apri-adesso" type="button" class="bottone-largo chiaro" data-tr hidden>Qui e adesso</button>
+    <button id="apri-percorsi" type="button" class="bottone-largo chiaro" data-tr hidden>Percorsi guidati</button>
+    <div class="due-bottoni">
+      <button id="vicino-a-me" type="button" class="bottone-largo chiaro" data-tr title="Porta la mappa dove ti trovi ed elenca le cantine dalla più vicina" data-tr-title>Cantine vicino a me</button>
+      <button id="a-caso" type="button" class="bottone-largo chiaro" data-tr title="Apre la scheda di una cantina famosa scelta a caso" data-tr-title>Scoprine una a caso</button>
+    </div>
+    <p id="luogo-stato" class="nota" role="status"></p>
+    <button id="azzera" type="button" class="bottone-testo" hidden data-tr>Togli tutti i filtri</button>
+
+    <section aria-label="Categorie" data-tr-aria>
+      <h2 data-tr>Categorie</h2>
+      <div id="categorie" class="chips"></div>
+      <p class="nota" data-tr>Tocca una categoria per accenderla o spegnerla sulla mappa. Ogni colore è una categoria.</p>
+    </section>
+
+    <section aria-label="Epoca di fondazione" data-tr-aria>
+      <h2 data-tr>Epoca di fondazione</h2>
+      <div id="epoche" class="chips"></div>
+    </section>
+
+    <section aria-label="Viaggio nel tempo" data-tr-aria>
+      <h2 data-tr>Viaggio nel tempo</h2>
+      <p class="tempo-testo"><span data-tr>Mostra ciò che esisteva già nel:</span> <strong id="tempo-valore">oggi</strong></p>
+      <input id="tempo" type="range" min="0" max="29" value="29" step="1" aria-label="Anno fino al quale mostrare cantine e fatti storici" data-tr-aria>
+      <div class="tempo-estremi"><span data-tr>6000 a.C.</span><span data-tr>oggi</span></div>
+      <button id="tempo-via" type="button" class="bottone-piccolo" aria-pressed="false" data-tr>▶ Fai scorrere i secoli</button>
+      <p id="tempo-fatto" class="nota" role="status"></p>
+    </section>
+
+    <section aria-label="I miei vini" data-tr-aria>
+      <h2 data-tr>Il mio quaderno</h2>
+      <div id="miei" class="chips"></div>
+      <p class="nota" data-tr>Apri una scheda e tocca «★ Da visitare», «✓ Ci sono stato» o «🍷 Assaggiato»: restano salvati su questo apparecchio, senza iscrizione.</p>
+      <!-- «I miei ricordi» (ricordi.js, pezzo comune): una sola copia per quaderno, appunti, giro, album e mistero; legge anche i vecchi file del quaderno -->
+      <section id="ricordi" class="ricordi"></section>
+      <p id="quaderno-stato" class="nota" role="status"></p>
+    </section>
+
+    <section aria-label="Il mio giro" id="giro-box" data-tr-aria>
+      <h2 data-tr>Il mio giro</h2>
+      <p id="giro-vuoto" class="nota" data-tr>Apri una cantina e tocca «➕ Aggiungi al giro»: puoi mettere più tappe, ordinarle col percorso più breve e aprirle nel navigatore.</p>
+      <p class="riga-bottoni"><button id="giro-da-visitare" type="button" class="bottone-piccolo" data-tr>Aggiungi le ★ da visitare</button></p>
+      <ol id="giro-tappe" class="giro-tappe"></ol>
+      <div id="giro-comandi" hidden>
+        <p id="giro-somma" class="nota"></p>
+        <label class="giro-da-me"><input id="giro-da-me" type="checkbox"> <span data-tr>Parti da dove sono</span></label>
+        <p class="riga-bottoni"><button id="giro-ordina" type="button" class="bottone-piccolo" data-tr>Ordina il percorso più breve</button>
+          <button id="giro-mappa" type="button" class="bottone-piccolo" data-tr>Mostra sulla mappa</button>
+          <button id="giro-condividi" type="button" class="bottone-piccolo" data-tr>Condividi il giro</button>
+          <button id="giro-svuota" type="button" class="bottone-piccolo" data-tr>Svuota</button></p>
+        <p id="giro-link" class="riga-bottoni"></p>
+        <details id="giro-file" class="giro-file">
+          <summary data-tr>Orologi, calendario e stampa</summary>
+          <p class="riga-bottoni"><button id="giro-gpx" type="button" class="bottone-piccolo" data-tr>Scarica il percorso (GPX)</button></p>
+          <p class="nota" data-tr>Il file GPX si apre con Garmin, Suunto, Coros, Polar, Wahoo, Komoot e Strava; da lì va sull'orologio.</p>
+          <p class="riga-bottoni"><label><span data-tr>Primo giorno</span> <input id="giro-data" type="date"></label>
+            <label><span data-tr>Giorni</span> <input id="giro-giorni" type="number" min="1" max="14" value="1"></label></p>
+          <p class="riga-bottoni"><button id="giro-ics" type="button" class="bottone-piccolo" data-tr>Aggiungi al calendario (.ics)</button>
+            <button id="giro-stampa" type="button" class="bottone-piccolo" data-tr>Stampa</button></p>
+          <p class="nota" data-tr>Con un giorno solo, le tappe stanno tutte nella descrizione; con più giorni, un evento per giorno.</p>
+        </details>
+        <p class="nota" data-tr>Gli orari sono quelli segnati su OpenStreetMap: conviene sempre telefonare prima. Le distanze sono in linea d'aria.</p>
+      </div>
+      <p id="giro-stato" class="nota" role="status"></p>
+    </section>
+
+    <section aria-label="Quali cantine mostrare" class="mondo" data-tr-aria>
+      <label class="interruttore in-vista"><input id="solo-noti" type="checkbox"><span data-tr>Solo i produttori con una storia documentata</span></label>
+      <details id="opzioni">
+        <summary data-tr>Altre scelte</summary>
+        <label class="interruttore"><input id="solo-visite" type="checkbox"><span data-tr>Solo cantine che accolgono visitatori</span></label>
+        <label class="interruttore"><input id="solo-bio" type="checkbox"><span data-tr>Solo cantine segnalate come biologiche</span></label>
+        <label class="interruttore"><input id="solo-sito" type="checkbox"><span data-tr>Solo cantine con un sito ufficiale</span></label>
+        <label class="interruttore"><input id="solo-contatti" type="checkbox"><span data-tr>Solo cantine con telefono o posta elettronica</span></label>
+        <label class="interruttore"><input id="solo-premi" type="checkbox"><span data-tr>Solo produttori con premi o classificazioni</span></label>
+        <label class="interruttore"><input id="solo-vista" type="checkbox"><span data-tr>Elenca solo ciò che sta nella parte di mappa che vedo</span></label>
+        <p class="nota" data-tr>Punti grandi con alone: schede scritte per l'Atlante, con le fonti. Punti medi: produttori con una pagina su Wikipedia. Punti piccoli: le altre cantine (OpenStreetMap), che compaiono avvicinando la mappa.</p>
+      </details>
+    </section>
+
+    <section aria-label="Elenco" class="elenco-box" data-tr-aria>
+      <h2><span id="conta">0</span> <span id="conta-testo" data-tr>voci</span></h2>
+      <ul id="elenco"></ul>
+    </section>
+    </div>
+
+    <div id="lato-vit" hidden>
+    <div class="due-bottoni">
+      <button id="vit-tempo" type="button" class="bottone-largo" data-tr>La genetica nel tempo</button>
+      <button id="vit-famiglie" type="button" class="bottone-largo" data-tr>Le grandi famiglie</button>
+    </div>
+    <div class="due-bottoni">
+      <button id="vit-numeri" type="button" class="bottone-largo chiaro" data-tr>Numeri dei vitigni</button>
+      <button id="vit-caso" type="button" class="bottone-largo chiaro" data-tr>Scoprine uno a caso</button>
+    </div>
+    <button id="vit-giochi" type="button" class="bottone-largo giochi-bottone" data-tr title="Quiz e carte da collezionare con i vitigni (per adulti)" data-tr-title>Giochi e carte dei vitigni</button>
+    <label class="scelta">
+      <span data-tr>Paese d'origine</span>
+      <select id="vit-paese"><option value="" data-tr>Tutti i paesi</option></select>
+    </label>
+    <button id="vit-azzera" type="button" class="bottone-testo" hidden data-tr>Togli tutti i filtri</button>
+
+    <section aria-label="Colore dell'uva" data-tr-aria>
+      <h2 data-tr>Colore dell'uva</h2>
+      <div id="vit-colori" class="chips"></div>
+    </section>
+    <section aria-label="Come è nato" data-tr-aria>
+      <h2 data-tr>Come è nato</h2>
+      <div id="vit-tipi" class="chips"></div>
+    </section>
+    <section aria-label="La barra del tempo dei vitigni" data-tr-aria>
+      <h2 data-tr>La barra del tempo dei vitigni</h2>
+      <p class="tempo-testo"><span data-tr>Mostra i vitigni nati o citati entro il:</span> <strong id="vit-tempo-valore">oggi</strong></p>
+      <input id="vit-barra" type="range" min="0" max="31" value="31" step="1" aria-label="Anno fino al quale mostrare i vitigni" data-tr-aria>
+      <div class="tempo-estremi"><span data-tr>9000 a.C.</span><span data-tr>oggi</span></div>
+      <button id="vit-via" type="button" class="bottone-piccolo" aria-pressed="false" data-tr>▶ Fai scorrere i secoli</button>
+      <p id="vit-fatto" class="nota" role="status"></p>
+      <p class="nota" data-tr>Con la barra indietro nel tempo restano solo i vitigni di cui si conosce una data: l'anno dell'incrocio o la prima citazione scritta.</p>
+    </section>
+    <section aria-label="Quali vitigni mostrare" class="mondo" data-tr-aria>
+      <label class="interruttore in-vista"><input id="vit-genitori" type="checkbox"><span data-tr>Solo vitigni di cui si conoscono i genitori</span></label>
+      <label class="interruttore"><input id="vit-dna" type="checkbox"><span data-tr>Solo genitori confermati dal DNA</span></label>
+      <label class="interruttore"><input id="vit-sorprese" type="checkbox"><span data-tr>Solo le sorprese: il DNA ha smentito i genitori dichiarati</span></label>
+      <label class="interruttore"><input id="vit-schede" type="checkbox"><span data-tr>Solo vitigni con una scheda scritta per l'Atlante</span></label>
+      <p class="nota" data-tr>Sulla mappa: i punti sono le culle conosciute dei vitigni; i cerchi con il numero contano i vitigni di cui si sa solo il paese d'origine. Tocca un cerchio per vederli.</p>
+    </section>
+    <section aria-label="Elenco dei vitigni" class="elenco-box" data-tr-aria>
+      <h2><span id="vit-conta">0</span> <span data-tr>vitigni</span></h2>
+      <ul id="vit-elenco"></ul>
+    </section>
+    </div>
+
+    <div id="senza-rete-box">
+      <button id="senza-rete" type="button" class="bottone-largo chiaro" data-tr title="Salva su questo apparecchio tutte le schede di cantine e vitigni, per leggerle anche dove non c'è rete" data-tr-title>Salva per l'uso senza rete</button>
+      <p id="rete-stato" class="nota" role="status"></p>
+    </div>
+    <button id="apri-glossario" type="button" class="bottone-testo" data-tr>Le parole del vino (glossario)</button>
+    <button id="apri-fonti" type="button" class="bottone-testo" data-tr>Fonti, revisori e metodo</button>
+    <figure class="colofone">
+      <button id="apri-bacco" type="button" aria-label="Bacco, il dio del vino" data-tr-aria title="Bacco, il dio del vino" data-tr-title><img src="ornamenti/nave.svg" alt="" width="150" height="150"></button>
+      <figcaption><q lang="la">Nunc est bibendum</q><br><span data-tr>«Ora si beva»: Orazio, Odi I, 37</span></figcaption>
+    </figure>
+  </aside>
+
+  <main>
+    <!-- Sul telefono qui stanno sempre in vista il bottone dei filtri e la casella di ricerca (app.js la sposta dal pannello). -->
+    <div id="barra-telefono">
+      <button id="apri-pannello" type="button" aria-label="Apri o chiudi ricerca e filtri" data-tr-aria data-tr>☰ Filtri</button>
+    </div>
+    <div id="comandi">
+      <button id="apri-comandi" type="button" aria-expanded="false" aria-controls="comandi" data-tr title="Mostra o nasconde i comandi della mappa" data-tr-title>Mappa ▾</button>
+      <div class="gruppo" role="group" aria-label="Forma della mappa" data-tr-aria>
+        <button id="vista-globo" type="button" aria-pressed="true" data-tr>Globo 3D</button>
+        <button id="vista-piana" type="button" aria-pressed="false" data-tr>Mappa piana</button>
+      </div>
+      <div class="gruppo" role="group" aria-label="Aspetto della mappa" data-tr-aria>
+        <button id="sfondo-sat" type="button" aria-pressed="true" data-tr>Satellite</button>
+        <button id="sfondo-carta" type="button" aria-pressed="false" data-tr>Carta</button>
+      </div>
+      <div class="gruppo">
+        <button id="etichette" type="button" aria-pressed="true" data-tr>Nomi e confini</button>
+        <button id="rilievi" type="button" aria-pressed="false" data-tr title="Colline e valli in rilievo: si notano inclinando la mappa" data-tr-title>Rilievi 3D</button>
+        <button id="densita" type="button" aria-pressed="false" data-tr title="Colora la mappa dove le cantine sono più fitte" data-tr-title>Densità</button>
+        <button id="zone-vino" type="button" aria-pressed="false" data-tr title="Mostra i confini delle denominazioni (DOP europee e AVA americane): tocca una zona per i vitigni ammessi" data-tr-title>Zone del vino</button>
+      </div>
+      <div class="gruppo">
+        <button id="musica" type="button" aria-pressed="false" data-tr>♪ Musica</button>
+      </div>
+    </div>
+    <div id="mappa" role="application" aria-label="Mappa del mondo del vino" data-tr-aria></div>
+    <p id="suggerimento" data-tr>Trascina per girare · rotella o due dita per avvicinare · tocca un punto per la scheda</p>
+    <p id="mappa-errore" class="avviso" hidden></p>
+  </main>
+
+  <article id="scheda" hidden aria-live="polite">
+    <button id="chiudi" type="button" aria-label="Chiudi la scheda" data-tr-aria>×</button>
+    <div id="scheda-corpo"></div>
+  </article>
+
+  <section id="numeri" hidden aria-label="Approfondimenti" data-tr-aria>
+    <button id="chiudi-numeri" type="button" aria-label="Chiudi" data-tr-aria>×</button>
+    <div id="numeri-corpo"></div>
+  </section>
+</div>
+
+<script src="lib/maplibre-gl.js"></script>
+<script src="musica.js?v=112"></script>
+<script src="elisione.js?v=112"></script>
+<script src="lingue.js?v=112"></script>
+<script src="logica.js?v=112"></script>
+<script src="genetica.js?v=112"></script>
+<script src="disegni.js?v=112"></script>
+<script src="ricerca.js?v=112"></script>
+<script src="portami.js?v=112"></script>
+<script src="collegamenti.js?v=112"></script>
+<script src="affidabilita.js?v=112"></script>
+<script src="omonimi.js?v=112"></script>
+<script src="ponte.js?v=112"></script>
+<script src="posto.js?v=112"></script>
+<script src="vicino.js?v=112"></script>
+<script src="suoni.js?v=112"></script>
+<script src="giochi.js?v=112"></script>
+<script src="novita.js?v=112"></script>
+<script src="ricordi.js?v=112"></script>
+<script src="testo.js?v=112"></script>
+<script src="adesso.js?v=112"></script>
+<script src="percorsi.js?v=112"></script>
+<script src="avvertenze.js?v=112"></script>
+<script src="nomi_mappa.js?v=112"></script>
+  <script src="app.js?v=112"></script>
+<script src="vitigni.js?v=112"></script>
+<script src="scoperte.js?v=112"></script>
+<script src="viaggio.js?v=112"></script>
+<script src="giro.js?v=112"></script>
+<script src="bacco.js?v=112"></script>
+</body>
+</html>
